@@ -1,65 +1,68 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+'use client';
+import { useEffect, useState, KeyboardEvent, useEffectEvent } from 'react';
+import styles from './page.module.css';
+import { useTodos } from '@/hooks/useTodos';
+import { TodosList } from '@/components';
 
 export default function Home() {
+  const { todos, addTodo, updateTodo, deleteTodo, findTodoByLabel } = useTodos();
+
+  const [domLoaded, setDomLoaded] = useState(false);
+  const [label, setLabel] = useState('');
+
+  const loaded = useEffectEvent(() => {
+    setDomLoaded(true);
+  });
+
+  useEffect(() => {
+    loaded();
+  }, []);
+
+  const handleKeyboardEvent = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.code === 'Enter') {
+      const label = event.currentTarget.value;
+      addTodo(label);
+      setLabel('');
+    }
+  };
+
   return (
     <div className={styles.page}>
       <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+        {!domLoaded ? (
+          <span>Loading...</span>
+        ) : (
+          <section className={styles.pageSection}>
+            <section className={styles.headerSection}>
+              <h1 className={styles.title}>My Todo App</h1>
+              <input
+                id="search-todo-input"
+                className={styles.searchTodoInput}
+                placeholder="Search a todo"
+                onChange={(e) => findTodoByLabel(e.target.value)}
+              ></input>
+            </section>
+            <div className={styles.temporaryTodoItemContainer}>
+              <div className={styles.temporaryTodoItem}>
+                <span>
+                  <i>{label}</i>
+                </span>
+              </div>
+            </div>
+            <section className={styles.todosContainer}>
+              <TodosList todos={todos} updateTodo={updateTodo} deleteTodo={deleteTodo} />
+            </section>
+
+            <input
+              id="add-todo-input"
+              placeholder="+ Add a new todo"
+              value={label}
+              onChange={(e) => setLabel(e.target.value)}
+              onKeyDown={handleKeyboardEvent}
+              className={styles.addTodoInput}
+            ></input>
+          </section>
+        )}
       </main>
     </div>
   );
